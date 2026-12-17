@@ -1,0 +1,30 @@
+{
+  "systemSetup": [],
+  "templateName": "custom",
+  "projectDependencies": [
+    { "name": "Install Dependencies", "command": "bun install" }
+  ],
+  "codeChecks": [
+    { "name": "Typecheck", "command": "bun run typecheck" }
+  ],
+  "buildSteps": [
+    { "name": "Build Project", "command": "bun run build" }
+  ],
+  "runStep": [
+    { "name": "Run Dev Server", "command": "bun run dev --port 4000", "port": 4000 }
+  ],
+  "deploySteps": [],
+  "cleanupFiles": [
+    "node_modules",
+    ".next",
+    "out",
+    "build",
+    "dist",
+    "coverage",
+    ".turbo",
+    "tsconfig.tsbuildinfo",
+    "next-env.d.ts"
+  ],
+  "packageManager": "bun",
+  "envPaths": [{ "name": "default", "path": ".env" }]
+}
