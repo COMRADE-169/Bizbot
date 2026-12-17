@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Database, KeyRound } from "lucide-react";
 
 import { PixelBot } from "@/components/landing/pixel-bot";
-import { FIREBASE_ENV_NAMES } from "@/lib/firebase/config";
+import { FIREBASE_ENV_NAMES, SERVER_ENV_NAMES } from "@/lib/firebase/config";
 
 export function SetupScreen() {
   return (
@@ -65,6 +65,28 @@ export function SetupScreen() {
             <p className="mt-3 text-xs leading-relaxed text-[#a89fc6]">
               Firebase Console → Project settings → General → Your apps → Web
               app → SDK setup and configuration → Config.
+            </p>
+          </div>
+
+          <div className="mt-4 border-2 border-white/10 bg-[#070510] p-4">
+            <div className="flex items-center gap-2 text-[#ffd166]">
+              <KeyRound className="size-4" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em]">
+                Server-only training keys
+              </span>
+            </div>
+            <ul className="mt-3 space-y-1.5 font-mono text-[11px] leading-relaxed text-[#d8d2e9]">
+              {SERVER_ENV_NAMES.map((name) => (
+                <li key={name} className="break-all">
+                  {name}=
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs leading-relaxed text-[#a89fc6]">
+              Add these to <code className="text-[#8ef0c8]">.env</code> (never
+              with a NEXT_PUBLIC_ prefix). Gemini key: Google AI Studio → API
+              keys. Firebase admin values: Project settings → Service accounts →
+              Generate new private key.
             </p>
           </div>
 

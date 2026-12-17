@@ -21,6 +21,7 @@ import {
   fieldTimestamp,
 } from "@/lib/firebase/format";
 import type { BotRecord, BotStatus, Plan, UserProfile } from "@/lib/firebase/types";
+import type { BotSource, SourceKind, SourceStatus } from "@/lib/firebase/source-types";
 
 const BOT_STATUSES: BotStatus[] = ["draft", "training", "ready", "paused"];
 const PLANS: Plan[] = ["starter", "growth", "scale"];
@@ -129,6 +130,55 @@ export async function deleteBot(
   botId: string
 ): Promise<void> {
   await deleteDoc(doc(db, "bots", botId));
+}
+
+export async function getBot(
+  db: Firestore,
+  botId: string
+): Promise<BotRecord | null> {
+  const snapshot = await getDoc(doc(db, "bots", botId));
+  if (!snapshot.exists()) return null;
+  return toBot(snapshot as QueryDocumentSnapshot<DocumentData>);
+}
+
+const SOURCE_KINDS: SourceKind[] = ["text", "pdf", "url"];
+const SOURCE_STATUSES: SourceStatus[] = ["processing", "ready", "failed"];
+
+function toSourceKind(value: string): SourceKind {
+  return (SOURCE_KINDS as string[]).includes(value) ? (value as SourceKind) : "text";
+}
+
+function toSourceStatus(value: string): SourceStatus {
+  return (SOURCE_STATUSES as string[]).includes(value)
+    ? (value as SourceStatus)
+    : "processing";
+}
+
+export async function listSources(
+  db: Firestore,
+  botId: string
+): Promise<BotSource[]> {
+  const snapshot = await getDocs(collection(db, "bots", botId, "sources"));
+
+  return snapshot.docs
+    .map((item) => {
+      const data = item.data();
+      return {
+        id: item.id,
+        botId,
+        kind: toSourceKind(fieldString(data, "kind")),
+        title: fieldString(data, "title") || "Untitled source",
+        status: toSourceStatus(fieldString(data, "status")),
+        charCount: typeof data.charCount === "number" ? data.charCount : 0,
+        chunkCount: typeof data.chunkCount === "number" ? data.chunkCount : 0,
+        error: fieldNullableString(data, "error"),
+        createdAt: fieldTimestamp(data, "createdAt"),
+        updatedAt: fieldTimestamp(data, "updatedAt"),
+      };
+    })
+    .sort(
+      (a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0)
+    );
 }
 
 export async function countByUser(

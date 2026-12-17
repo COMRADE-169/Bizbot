@@ -18,6 +18,7 @@ import {
 
 import { BotStatusBadge } from "@/components/dashboard/bot-status-badge";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { TrainingPanel } from "@/components/dashboard/training-panel";
 import { PixelBot } from "@/components/landing/pixel-bot";
 import { useAuth } from "@/components/providers/auth-provider";
 import {
@@ -65,11 +66,11 @@ export function BotsView() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BotRecord | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     const firebase = getFirebase();
     if (!firebase || !user) return;
 
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError("");
 
     try {
@@ -79,7 +80,7 @@ export function BotsView() {
         "We couldn't load your bots. Check your Firestore rules and connection, then retry."
       );
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [user]);
 
@@ -230,6 +231,8 @@ export function BotsView() {
                     </dd>
                   </div>
                 </dl>
+
+                <TrainingPanel botId={bot.id} onStatusChange={() => void load(true)} />
 
                 <div className="mt-auto flex items-center gap-2 pt-5">
                   <button

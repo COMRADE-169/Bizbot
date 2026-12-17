@@ -82,6 +82,18 @@ service cloud.firestore {
         && validBot(request.resource.data);
     }
 
+    // Training sources and embeddings are written only by the server
+    // (Admin SDK bypasses these rules) after verifying the caller's ID token.
+    match /bots/{botId}/sources/{sourceId} {
+      allow read: if owns(resource.data.userId);
+      allow write: if false;
+    }
+
+    match /bots/{botId}/chunks/{chunkId} {
+      // Embeddings are only read by the server for vector search.
+      allow read, write: if false;
+    }
+
     match /conversations/{conversationId} {
       allow read, delete: if owns(resource.data.userId);
       allow create: if owns(request.resource.data.userId)

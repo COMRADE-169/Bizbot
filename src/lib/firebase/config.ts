@@ -16,6 +16,13 @@ export const FIREBASE_ENV_NAMES = [
   "NEXT_PUBLIC_FIREBASE_APP_ID",
 ] as const;
 
+export const SERVER_ENV_NAMES = [
+  "GEMINI_API_KEY",
+  "FIREBASE_PROJECT_ID",
+  "FIREBASE_CLIENT_EMAIL",
+  "FIREBASE_PRIVATE_KEY",
+] as const;
+
 export function getFirebaseConfig(): FirebaseConfig | null {
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim();
   const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim();

@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
     'on.boat.dev',
     '*.on.boat.dev',
   ],
+  serverExternalPackages: ['unpdf'],
   typescript: {
     ignoreBuildErrors: true,
   },

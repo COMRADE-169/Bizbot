@@ -49,6 +49,10 @@ ideavo-build.log
 .env.development.local
 .env.test.local
 .env.production.local
+*.pem
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+service-account*.json
 
 # vercel
 .vercel
