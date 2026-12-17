@@ -140,7 +140,11 @@ export function AuthCard({ mode, next, prompt, initialError }: AuthCardProps) {
           ? String((caught as { code?: unknown }).code ?? "")
           : "";
 
-      if (code === "auth/popup-blocked") {
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment" ||
+        code === "auth/web-storage-unsupported"
+      ) {
         try {
           await signInWithRedirect(firebase.auth, provider);
           return;

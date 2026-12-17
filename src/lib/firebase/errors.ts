@@ -12,6 +12,10 @@ const AUTH_ERRORS: Record<string, string> = {
   "auth/popup-closed-by-user": "The Google sign-in window closed before finishing.",
   "auth/cancelled-popup-request": "The Google sign-in was interrupted. Try again.",
   "auth/operation-not-allowed": "That sign-in method isn't enabled for this project yet.",
+  "auth/operation-not-supported-in-this-environment":
+    "Google sign-in can't open inside this embedded preview. Open the app in a new tab and try again.",
+  "auth/web-storage-unsupported":
+    "Your browser is blocking the storage Firebase needs. Allow cookies or open the app in a new tab.",
   "auth/unauthorized-domain": "This domain isn't authorized in Firebase Authentication.",
   "auth/network-request-failed": "Network trouble. Check your connection and try again.",
 };

@@ -60,8 +60,16 @@ service cloud.firestore {
         && validText(request.resource.data.displayName, 0, 120)
         && request.resource.data.createdAt is timestamp;
       allow update: if owns(userId)
+        && request.resource.data.keys().hasOnly([
+          'email',
+          'displayName',
+          'plan',
+          'createdAt'
+        ])
         && request.resource.data.plan == resource.data.plan
-        && request.resource.data.email == resource.data.email;
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validText(request.resource.data.displayName, 0, 120);
       allow delete: if false;
     }
 
@@ -81,7 +89,10 @@ service cloud.firestore {
         && validText(request.resource.data.botId, 1, 128)
         && request.resource.data.startedAt is timestamp;
       allow update: if owns(resource.data.userId)
-        && request.resource.data.userId == resource.data.userId;
+        && request.resource.data.keys().hasOnly(['userId', 'botId', 'startedAt'])
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.botId == resource.data.botId
+        && request.resource.data.startedAt == resource.data.startedAt;
     }
 
     match /messages/{messageId} {
