@@ -1,0 +1,106 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function validText(value, minLen, maxLen) {
+      return value is string
+        && value.size() >= minLen
+        && value.size() <= maxLen;
+    }
+
+    function validBot(data) {
+      return data.keys().hasAll([
+          'userId',
+          'name',
+          'instructions',
+          'welcomeMessage',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'name',
+          'instructions',
+          'welcomeMessage',
+          'websiteUrl',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && owns(data.userId)
+        && validText(data.name, 2, 60)
+        && validText(data.instructions, 10, 5000)
+        && validText(data.welcomeMessage, 2, 300)
+        && (data.websiteUrl == null || validText(data.websiteUrl, 0, 300))
+        && data.status in ['draft', 'training', 'ready', 'paused']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId)
+        && request.resource.data.keys().hasOnly([
+          'email',
+          'displayName',
+          'plan',
+          'createdAt'
+        ])
+        && request.resource.data.plan == 'starter'
+        && validText(request.resource.data.email, 0, 320)
+        && validText(request.resource.data.displayName, 0, 120)
+        && request.resource.data.createdAt is timestamp;
+      allow update: if owns(userId)
+        && request.resource.data.plan == resource.data.plan
+        && request.resource.data.email == resource.data.email;
+      allow delete: if false;
+    }
+
+    match /bots/{botId} {
+      allow read, delete: if owns(resource.data.userId);
+      allow create: if validBot(request.resource.data) && request.resource.data.status == 'draft';
+      allow update: if owns(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validBot(request.resource.data);
+    }
+
+    match /conversations/{conversationId} {
+      allow read, delete: if owns(resource.data.userId);
+      allow create: if owns(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly(['userId', 'botId', 'startedAt'])
+        && validText(request.resource.data.botId, 1, 128)
+        && request.resource.data.startedAt is timestamp;
+      allow update: if owns(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId;
+    }
+
+    match /messages/{messageId} {
+      allow read, delete: if owns(resource.data.userId);
+      allow create: if owns(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'botId',
+          'conversationId',
+          'role',
+          'content',
+          'createdAt'
+        ])
+        && validText(request.resource.data.botId, 1, 128)
+        && validText(request.resource.data.conversationId, 1, 128)
+        && request.resource.data.role in ['user', 'assistant']
+        && validText(request.resource.data.content, 1, 5000)
+        && request.resource.data.createdAt is timestamp;
+      allow update: if false;
+    }
+  }
+}
